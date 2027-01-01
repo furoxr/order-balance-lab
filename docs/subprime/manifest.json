@@ -1,0 +1,13 @@
+{
+  "paths": 10000,
+  "controls": 1000,
+  "workers": 12,
+  "sha256": {
+    "gs6m.csv": "97ebbce5bcaf623db128cd69cbf076a3ab37f50491b3c232af4076d639f78768",
+    "core.py": "da3b2b7925b31cb3082234c8c39df8d47dfd0701b88b898c7dfb25ba19ae36f7",
+    "ledger.py": "088ae03f963f0555a3bbe86f0660289c69eb75417f8fc4b224bcd073070f6a36",
+    "period.py": "ddfff049d93c5cd31e301cafd57a14826b5a6748dcba655c9625ba4096985194",
+    "subprime.py": "ce06fbb26d4d0a6ed4f815b9da14c7af188a3fdd1ec651abe89192975b74b99f",
+    "crisis.py": "b41202f112eadc364e134ed681576bede6b85dee029d93cf7fb9d4bd0dbb3592"
+  }
+}

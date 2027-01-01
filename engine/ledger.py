@@ -15,6 +15,7 @@ class Entry:
 
 class Ledger:
     def __init__(self):
+        self.opening = Counter()
         self.book = Counter()
         self.quantity = Counter()
         self.held = Counter()
@@ -63,7 +64,7 @@ class Ledger:
                     inventory=inventory, issued=issued, cumulative_income=income)
 
     def audit(self, owners, initial_cash):
-        rebuilt = Counter()
+        rebuilt = self.opening.copy()
         for entry in self.journal:
             totals = Counter()
             for owner, key, amount in entry.lines:

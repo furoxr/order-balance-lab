@@ -122,6 +122,8 @@ class Agent:
 
 class Engine:
     """The experiment host controls time and sees the audit trail, policies do not."""
+    _order_base = _contract_base = _claim_base = 0
+
     def __init__(self, opening, *, recipes=None, credit=None, notes=None,
                  settlement="fifo", pricing="maker"):
         # recipes: output -> {input: units per output}
@@ -260,17 +262,20 @@ class Engine:
                 raise ValueError("notes trade spot before maturity; no issuer buybacks")
             if side == 'sell' and owner == issuer and price != face:
                 raise ValueError("primary issues at par only")
-        key = f'O{len(self.orders)+1}'
+        key = f'O{self._order_base+len(self.orders)+1}'
         order = Order(key, owner, side, asset, units, price, delivery, terms,
                       expires, priority, make, consume, units)
         self.orders[key] = order
-        self._commands.append(["place", at, asdict(order)])
+        self._record_order(at, order)
         self._schedule(at, 3, 'arrive', key)
         if expires is not None:
             self._schedule(expires, 0, 'expire', key)
         self._log('intent', order=key, at=at, side=side, owner=owner, asset=asset,
                   units=units, price=price)
         return key
+
+    def _record_order(self, at, order):
+        self._commands.append(["place", at, asdict(order)])
 
     def cancel(self, owner, key, at=None):
         if self.orders[key].owner != owner:
@@ -336,7 +341,7 @@ class Engine:
                     z.status = 'filled'
             if b.terms == (0,):
                 self.ledger.hold(b.owner, CASH, -(b.price-price)*n)
-            key = f'T{len(self.contracts)+1}'
+            key = f'T{self._contract_base+len(self.contracts)+1}'
             self.contracts[key] = Contract(key, b.id, s.id, n, price, self.time+o.delivery)
             self._log('contract', ref=key, buy=b.id, sell=s.id, units=n, price=price,
                       deliver_at=self.time+o.delivery)
@@ -345,7 +350,7 @@ class Engine:
     def _claim(self, ref, payer, holder, amount, due, priority, kind):
         if amount <= 0:
             return None
-        key = f'P{len(self.claims)+1}'
+        key = f'P{self._claim_base+len(self.claims)+1}'
         c = Claim(key, ref, payer, holder, due, amount, priority, kind)
         self.claims[key] = c
         self._log('receivable', ref=ref, claim=key, payer=payer, holder=holder,
@@ -520,11 +525,14 @@ class Engine:
                 for o in sorted(self.orders.values(), key=lambda x: x.seq):
                     if o.status == 'open' and o.terms != (0,) and o.owner in self._released:
                         self._match(o)
-            self.audit()
+            self._check_tick()
         if not processed:
-            self.audit()
+            self._check_tick()
         self.time = until
         return self
+
+    def _check_tick(self):
+        self.audit()
 
     def audit(self):
         self.ledger.audit(self.owners, self._cash)

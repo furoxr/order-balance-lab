@@ -1,0 +1,18 @@
+{
+  "paths_sha256": "6c36a530a819a69fca886e94150fd3b350824b1893589136d8df3fbb8d8011aa",
+  "material_paths_by_basis_points": {
+    "1": 202,
+    "5": 79,
+    "10": 8
+  },
+  "replayed_freezes": 214,
+  "distinct_active_2008": 1,
+  "max_run_histogram": {
+    "0": 9268,
+    "1": 255,
+    "2": 141,
+    "3": 73,
+    "4": 49,
+    "5": 214
+  }
+}

@@ -1,0 +1,16 @@
+control,event,n,both,history_only,control_only,neither
+flat,freeze,1000,8,13,8,971
+flat,mortgage_late,1000,860,0,123,17
+flat,first_multi,1000,171,105,20,704
+retain,freeze,1000,0,21,0,979
+retain,mortgage_late,1000,860,0,140,0
+retain,first_multi,1000,11,265,0,724
+legacy_cash,freeze,1000,0,21,0,979
+legacy_cash,mortgage_late,1000,860,0,0,140
+legacy_cash,first_multi,1000,0,276,0,724
+fixed_cost,freeze,1000,9,12,95,884
+fixed_cost,mortgage_late,1000,860,0,0,140
+fixed_cost,first_multi,1000,209,67,233,491
+essentials,freeze,1000,21,0,13,966
+essentials,mortgage_late,1000,860,0,0,140
+essentials,first_multi,1000,276,0,26,698
