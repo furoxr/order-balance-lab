@@ -4,9 +4,42 @@
 
 A collection of reproducible economic simulations built around orders, deadlines and account balances.
 
-## 快速运行
+## 统一经济模拟引擎
 
-需要 Python 3.9+、C++17 编译器和 POSIX shell。金融与家庭模块另需 Node.js 18+。不需要下载依赖或登录外部服务。
+新实验使用 [engine](engine/)，只依赖 Python 3.9+ 标准库。参与者能下买单、下卖单、查余额。商品、劳动、原料、现金和债券都是分账户余额。交付、应收应付、持仓变化和付款排队由引擎记录。
+
+```sh
+python3 -m engine demo
+python3 -m engine households --paths 5
+python3 -m engine policy --paths 5
+python3 -m engine backtest
+```
+
+每次运行会打印独立的输出目录。用 `python3 -m engine replay --snapshot 目录/snapshot.json` 回放示例或代表性路径。五项基础工作的实现、设计来源与假设见[引擎说明](docs/engine.md)。
+
+```python
+from engine import Engine
+
+w = Engine({'厂': {'电': 2}, '家': {'cash': 15}},
+           recipes={'商品': {'电': 1}}, credit=[['厂', '家', 20]])
+w.agent('厂').sell('商品', 2, 10, make=True, terms=(2,))
+w.agent('家').buy('商品', 2, 10, consume=True, terms=(2,))
+w.run(2)
+assert w.agent('厂').balance().receivable == 5
+assert w.agent('家').balance().overdue == 5
+```
+
+**验证边界**　新版家庭与政策场景复用了既有 40 组家庭数据，先实现单月配对试验。旧版 12 组实验保留为独立基准。历史消费和偿债率回测没有同时胜过简单基准，见[验证结果](docs/validation.md)。旧版政策阈值、AI 替代临界点和危机日期不能据此视为已经验证的现实预测。
+
+## 旧版实验与回归
+
+```sh
+python3 -m unittest discover -s tests -v
+python3 regress.py                 # 重新计算全部 12 个实验并比较 13 张表
+python3 regress.py lock households # 也可单独选择
+```
+
+旧版实验需要 Python 3.9+、C++17 编译器和 POSIX shell。金融与家庭模块另需 Node.js 18+。不需要下载依赖或登录外部服务。
 
 ```sh
 git clone https://github.com/furoxr/order-balance-lab.git
@@ -19,7 +52,6 @@ python3 lab.py resources --quick
 ```sh
 python3 lab.py resources
 python3 lab.py --help
-python3 -m unittest discover -s tests -v
 ```
 
 结果写入 runs 下的新目录。重复运行保留旧结果，终端会打印本次输出路径。部分完整实验会并行启动多个进程并写出数百 MB 中间数据。
